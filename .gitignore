@@ -12,6 +12,12 @@
 .mcp/memory-sqlite/data/
 .mcp/memory-sqlite/node_modules/
 
+# --- Node / build artifacts ---
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+
 # --- Secrets / env ---
 .env
 .env.*
