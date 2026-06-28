@@ -2,7 +2,9 @@
 # User-local runtime data (SQLite logs + generated profile snapshots) — never committed.
 # Anchored to repo root so it does NOT ignore the source module apps/server/memory/.
 /memory/
+/data/
 *.db
+*.sqlite*
 
 # Runtime LLM settings file — MAY CONTAIN API KEYS. Never commit (lands next to the runtime DB).
 **/memory/settings.json
