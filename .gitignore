@@ -1,4 +1,4 @@
-# --- Lingolevel runtime / local data ---
+# --- Luolingo runtime / local data ---
 # User-local runtime data (SQLite logs + generated profile snapshots) — never committed.
 # Anchored to repo root so it does NOT ignore the source module apps/server/memory/.
 /memory/

@@ -5,7 +5,7 @@ description: Supported LLM providers and how to configure the adapter.
 
 # LLM Providers
 
-Lingolevel delegates all reasoning (exercise generation, grading, progression decisions) to an external LLM API. The adapter layer normalizes requests across providers so none of the application logic is provider-specific.
+Luolingo delegates all reasoning (exercise generation, grading, progression decisions) to an external LLM API. The adapter layer normalizes requests across providers so none of the application logic is provider-specific.
 
 ## Supported providers
 

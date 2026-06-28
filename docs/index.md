@@ -1,11 +1,11 @@
 ---
 title: Introduction
-description: What Lingolevel is, how it works, and how the documentation is organized.
+description: What Luolingo is, how it works, and how the documentation is organized.
 ---
 
 # Introduction
 
-Lingolevel is a self-hosted, AI-agent-driven language tutor. Instead of routing every learner through the same fixed lesson tree, a single LLM-powered agent assesses the learner, tracks performance per skill over time, and decides progression itself based on criteria defined in the curriculum content.
+Luolingo is a self-hosted, AI-agent-driven language tutor. Instead of routing every learner through the same fixed lesson tree, a single LLM-powered agent assesses the learner, tracks performance per skill over time, and decides progression itself based on criteria defined in the curriculum content.
 
 This documentation covers how the system is built, how to configure it, and — most importantly for contributors — how to extend it to new languages without writing any code.
 

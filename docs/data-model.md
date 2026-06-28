@@ -1,11 +1,11 @@
 ---
 title: Data Model
-description: Database schema reference for Lingolevel's SQLite store.
+description: Database schema reference for Luolingo's SQLite store.
 ---
 
 # Data Model
 
-Lingolevel uses SQLite via Drizzle ORM. The schema is intentionally simple — a single-user MVP doesn't need multi-tenant complexity, and SQLite keeps the entire persistence layer to one file with no separate database service.
+Luolingo uses SQLite via Drizzle ORM. The schema is intentionally simple — a single-user MVP doesn't need multi-tenant complexity, and SQLite keeps the entire persistence layer to one file with no separate database service.
 
 ## Tables
 

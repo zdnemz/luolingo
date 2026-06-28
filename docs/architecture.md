@@ -1,13 +1,13 @@
 ---
 title: Architecture
-description: How Lingolevel's components fit together, and the reasoning behind the design.
+description: How Luolingo's components fit together, and the reasoning behind the design.
 ---
 
 # Architecture
 
 ## Overview
 
-Lingolevel runs as a single backend process that orchestrates four responsibilities: serving the web app, running the tutor agent, calling local audio binaries, and persisting learner state. The only component that runs off-device is the LLM call itself.
+Luolingo runs as a single backend process that orchestrates four responsibilities: serving the web app, running the tutor agent, calling local audio binaries, and persisting learner state. The only component that runs off-device is the LLM call itself.
 
 ```
 Browser (Next.js)
@@ -31,7 +31,7 @@ Native Node/Bun addons for ML binaries are commonly architecture- and platform-s
 
 ## Why the LLM is the only non-local component
 
-Running a capable LLM locally on a no-GPU, 4GB RAM machine isn't feasible. Rather than compromising on model quality to fit that constraint, Lingolevel delegates reasoning to an external API and keeps everything else — audio processing, state, the web server — fully local. This also means learners aren't locked into a specific model: any OpenAI-compatible or supported provider can be swapped in via configuration.
+Running a capable LLM locally on a no-GPU, 4GB RAM machine isn't feasible. Rather than compromising on model quality to fit that constraint, Luolingo delegates reasoning to an external API and keeps everything else — audio processing, state, the web server — fully local. This also means learners aren't locked into a specific model: any OpenAI-compatible or supported provider can be swapped in via configuration.
 
 ## Component responsibilities
 

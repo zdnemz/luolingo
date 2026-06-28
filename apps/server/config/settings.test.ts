@@ -13,7 +13,7 @@ describe("loadSettings", () => {
     expect(s.llmProvider).toBe("openai");
     expect(s.llmModel).toBe("gpt-test");
     expect(s.port).toBe(3000);
-    expect(s.dbPath).toBe("./data/lingolevel.sqlite");
+    expect(s.dbPath).toBe("./data/luolingo.sqlite");
   });
 
   test("throws listing missing required vars", () => {

@@ -48,7 +48,7 @@ export function loadSettings(env: Record<string, string | undefined> = process.e
     llmApiKey: llmApiKey as string,
     llmBaseUrl,
     llmModel: llmModel as string,
-    dbPath: env.DB_PATH ?? "./data/lingolevel.sqlite",
+    dbPath: env.DB_PATH ?? "./data/luolingo.sqlite",
     port,
   };
 }

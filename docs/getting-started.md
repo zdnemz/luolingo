@@ -1,6 +1,6 @@
 ---
 title: Getting Started
-description: How to install, configure, and run a Lingolevel instance.
+description: How to install, configure, and run a Luolingo instance.
 ---
 
 # Getting Started
@@ -9,13 +9,13 @@ description: How to install, configure, and run a Lingolevel instance.
 
 - [Bun](https://bun.sh) (latest stable)
 - An API key from at least one supported LLM provider (see [LLM Providers](./llm-providers.md))
-- ~4GB RAM, no GPU required — Lingolevel is designed to run comfortably on modest hardware
+- ~4GB RAM, no GPU required — Luolingo is designed to run comfortably on modest hardware
 
 ## Installation
 
 ```bash
-git clone https://github.com/<your-org>/lingolevel.git
-cd lingolevel
+git clone https://github.com/<your-org>/luolingo.git
+cd luolingo
 bun install
 ```
 
@@ -56,4 +56,4 @@ A single Bun process serves both the API and the built frontend. No reverse prox
 
 ## Verifying the audio pipeline
 
-Lingolevel vendors the Supertonic (TTS) and whisper.cpp (STT) binaries under `bin/`. On first run, the server checks that both binaries are present and executable for your platform/architecture. If a binary is missing for your platform, consult [Audio Pipeline](./audio-pipeline.md) for build/download instructions.
+Luolingo vendors the Supertonic (TTS) and whisper.cpp (STT) binaries under `bin/`. On first run, the server checks that both binaries are present and executable for your platform/architecture. If a binary is missing for your platform, consult [Audio Pipeline](./audio-pipeline.md) for build/download instructions.
