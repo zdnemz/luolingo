@@ -16,5 +16,7 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
-  }
+  },
+  "include": ["apps", "curriculum"],
+  "exclude": ["node_modules", "dist", ".next"]
 }
