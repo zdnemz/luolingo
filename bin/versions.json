@@ -1,0 +1,21 @@
+{
+  "_comment": "Pinned audio artifacts. Fill version + sha256 when vendoring; verify hash before use. Not committed (see .gitignore).",
+  "supertonic": {
+    "version": "FILL_AT_VENDOR_TIME",
+    "sha256": "FILL_AT_VENDOR_TIME",
+    "source": "https://github.com/supertone-inc/supertonic",
+    "target": "bin/supertonic"
+  },
+  "whisper": {
+    "version": "FILL_AT_VENDOR_TIME",
+    "sha256": "FILL_AT_VENDOR_TIME",
+    "source": "https://github.com/ggerganov/whisper.cpp",
+    "target": "bin/whisper"
+  },
+  "whisper-model": {
+    "name": "ggml-tiny",
+    "sha256": "FILL_AT_VENDOR_TIME",
+    "source": "https://huggingface.co/ggerganov/whisper.cpp/tree/main",
+    "target": "bin/models/ggml-tiny.bin"
+  }
+}
