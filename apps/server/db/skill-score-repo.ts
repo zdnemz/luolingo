@@ -6,7 +6,7 @@
  */
 
 import { and, desc, eq } from "drizzle-orm";
-import type { Db } from "./client";
+import type { Executor } from "./client";
 import { SKILLS, type Skill, skillScores } from "./schema";
 
 export interface LogScoreInput {
@@ -24,7 +24,7 @@ function assertValid(skill: Skill, score: number): void {
   }
 }
 
-export function logSkillScore(db: Db, input: LogScoreInput): void {
+export function logSkillScore(db: Executor, input: LogScoreInput): void {
   assertValid(input.skill, input.score);
   const { enrollmentId, skill, score, recordedAt } = input;
 
@@ -52,7 +52,12 @@ export function logSkillScore(db: Db, input: LogScoreInput): void {
 }
 
 /** Most recent `limit` scores for a skill, oldest→newest (bounded read, rule 06). */
-export function getRecentScores(db: Db, enrollmentId: number, skill: Skill, limit = 5): number[] {
+export function getRecentScores(
+  db: Executor,
+  enrollmentId: number,
+  skill: Skill,
+  limit = 5,
+): number[] {
   const rows = db
     .select({ score: skillScores.score })
     .from(skillScores)

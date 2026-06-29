@@ -6,7 +6,7 @@
  */
 
 import { and, eq } from "drizzle-orm";
-import type { Db } from "./client";
+import type { Executor } from "./client";
 import { errorPatterns } from "./schema";
 
 export interface ErrorPatternInput {
@@ -15,7 +15,7 @@ export interface ErrorPatternInput {
   example?: string;
 }
 
-export function upsertErrorPattern(db: Db, input: ErrorPatternInput): void {
+export function upsertErrorPattern(db: Executor, input: ErrorPatternInput): void {
   const { enrollmentId, category, example } = input;
   if (!category.trim()) throw new Error("error pattern category is required");
 
