@@ -9,16 +9,21 @@
 
 import { loadLevelWindow, loadManifest } from "../curriculum/level";
 import type { Db } from "../db/client";
+import { upsertErrorPattern } from "../db/error-pattern-repo";
+import { applyLevelChange } from "../db/level-change-repo";
 import { getStudentProfile } from "../db/profile-repo";
-import { LEVELS } from "../db/schema";
+import { LEVELS, SKILLS, type Skill } from "../db/schema";
+import { logSkillScore } from "../db/skill-score-repo";
 import type { ToolHandler } from "../llm-adapter/tool-loop";
-import type { ToolDef } from "../llm-adapter/types";
+import type { LLMProvider, ToolDef } from "../llm-adapter/types";
+import { evaluateSubmission } from "./grading";
 
 export interface ToolContext {
   db: Db;
   curriculumDir: string;
   language: string;
   enrollmentId: number;
+  provider: LLMProvider;
 }
 
 export interface ToolSet {
@@ -77,4 +82,130 @@ export function readTools(ctx: ToolContext): ToolSet {
   };
 
   return { defs, handlers };
+}
+
+function requireSkill(args: unknown): Skill {
+  if (
+    !isRecord(args) ||
+    typeof args.skill !== "string" ||
+    !(SKILLS as readonly string[]).includes(args.skill)
+  ) {
+    throw new Error("tool: 'skill' must be one of writing|speaking|listening|reading");
+  }
+  return args.skill as Skill;
+}
+
+/** Action tools: persist scores/error patterns, grade a submission, change level. */
+export function actionTools(ctx: ToolContext): ToolSet {
+  const defs: ToolDef[] = [
+    {
+      name: "log_skill_score",
+      description: "Persist a graded score (0-100) for a skill.",
+      parameters: {
+        type: "object",
+        properties: {
+          skill: { type: "string", enum: [...SKILLS] },
+          score: { type: "number", minimum: 0, maximum: 100 },
+        },
+        required: ["skill", "score"],
+        additionalProperties: false,
+      },
+    },
+    {
+      name: "log_error_pattern",
+      description: "Record a recurring mistake by category, with an optional example of the error.",
+      parameters: {
+        type: "object",
+        properties: { category: { type: "string" }, example: { type: "string" } },
+        required: ["category"],
+        additionalProperties: false,
+      },
+    },
+    {
+      name: "evaluate_submission",
+      description:
+        "Grade a student's response to a prompt and persist the result; returns structured feedback.",
+      parameters: {
+        type: "object",
+        properties: {
+          skill: { type: "string", enum: [...SKILLS] },
+          prompt: { type: "string" },
+          response: { type: "string" },
+        },
+        required: ["skill", "prompt", "response"],
+        additionalProperties: false,
+      },
+    },
+    {
+      name: "propose_level_change",
+      description:
+        "Change the learner's level (promotion or soft demotion) with a reason. Only promote when the level's promotion_criteria are met.",
+      parameters: {
+        type: "object",
+        properties: {
+          new_level: { type: "string", enum: [...LEVELS] },
+          reason: { type: "string" },
+        },
+        required: ["new_level"],
+        additionalProperties: false,
+      },
+    },
+  ];
+
+  const handlers: Record<string, ToolHandler> = {
+    log_skill_score: (args) => {
+      const skill = requireSkill(args);
+      const score = (args as Record<string, unknown>).score;
+      if (typeof score !== "number") throw new Error("log_skill_score: 'score' must be a number");
+      logSkillScore(ctx.db, { enrollmentId: ctx.enrollmentId, skill, score: Math.round(score) });
+      return `logged ${skill} score ${Math.round(score)}`;
+    },
+    log_error_pattern: (args) => {
+      if (!isRecord(args) || typeof args.category !== "string") {
+        throw new Error("log_error_pattern requires a 'category' string");
+      }
+      const example = typeof args.example === "string" ? args.example : undefined;
+      upsertErrorPattern(ctx.db, {
+        enrollmentId: ctx.enrollmentId,
+        category: args.category,
+        example,
+      });
+      return `logged error pattern '${args.category}'`;
+    },
+    evaluate_submission: async (args) => {
+      const skill = requireSkill(args);
+      const a = args as Record<string, unknown>;
+      if (typeof a.prompt !== "string" || typeof a.response !== "string") {
+        throw new Error("evaluate_submission requires 'prompt' and 'response' strings");
+      }
+      const feedback = await evaluateSubmission(
+        { provider: ctx.provider, db: ctx.db },
+        { enrollmentId: ctx.enrollmentId, skill, prompt: a.prompt, response: a.response },
+      );
+      return JSON.stringify(feedback);
+    },
+    propose_level_change: (args) => {
+      if (!isRecord(args) || typeof args.new_level !== "string") {
+        throw new Error("propose_level_change requires a 'new_level' string");
+      }
+      if (!(LEVELS as readonly string[]).includes(args.new_level)) {
+        throw new Error(`propose_level_change: invalid level '${args.new_level}'`);
+      }
+      const reason = typeof args.reason === "string" ? args.reason : undefined;
+      applyLevelChange(ctx.db, { enrollmentId: ctx.enrollmentId, toLevel: args.new_level, reason });
+      return `level changed to ${args.new_level}`;
+    },
+  };
+
+  return { defs, handlers };
+}
+
+/** The full agent tool set: read + action tools combined. */
+export function agentTools(ctx: ToolContext): ToolSet {
+  const read = readTools(ctx);
+  const action = actionTools(ctx);
+  return {
+    defs: [...read.defs, ...action.defs],
+    handlers: { ...read.handlers, ...action.handlers },
+  };
 }

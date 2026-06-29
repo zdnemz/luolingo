@@ -5,7 +5,20 @@ import { join } from "node:path";
 import { createDb, type Db } from "../db/client";
 import { backupAndMigrate } from "../db/migrate";
 import { enrollments, languages, skillScores, users } from "../db/schema";
-import { readTools, type ToolContext } from "./tools";
+import type { LLMProvider } from "../llm-adapter/types";
+import { actionTools, readTools, type ToolContext } from "./tools";
+
+const FEEDBACK = {
+  corrected_text: "He goes.",
+  errors: [{ span: "he go", type: "subject_verb_agreement", fix: "he goes", explanation: "-s" }],
+  score: 80,
+  encouragement: "Nice!",
+};
+const gradeProvider: LLMProvider = {
+  async chat() {
+    return { content: JSON.stringify(FEEDBACK), finishReason: "stop" };
+  },
+};
 
 const MANIFEST = `# Language: English
 
@@ -50,7 +63,13 @@ beforeAll(async () => {
     .values({ enrollmentId: enrollment!.id, skill: "writing", score: 70 })
     .run();
 
-  ctx = { db, curriculumDir, language: "english", enrollmentId: enrollment!.id };
+  ctx = {
+    db,
+    curriculumDir,
+    language: "english",
+    enrollmentId: enrollment!.id,
+    provider: gradeProvider,
+  };
 });
 
 afterAll(async () => {
@@ -100,5 +119,53 @@ describe("readTools", () => {
     const out = JSON.parse(await handlers.get_student_profile!(undefined));
     expect(out.currentLevel).toBe("a2");
     expect(out.scoresBySkill.writing).toEqual([70]);
+  });
+});
+
+describe("actionTools", () => {
+  test("exposes the four action tools", () => {
+    expect(actionTools(ctx).defs.map((d) => d.name)).toEqual([
+      "log_skill_score",
+      "log_error_pattern",
+      "evaluate_submission",
+      "propose_level_change",
+    ]);
+  });
+
+  test("log_skill_score persists a score read back via the profile", async () => {
+    const { handlers } = actionTools(ctx);
+    handlers.log_skill_score!({ skill: "reading", score: 88 });
+    const profile = JSON.parse(await readTools(ctx).handlers.get_student_profile!(undefined));
+    expect(profile.scoresBySkill.reading).toContain(88);
+  });
+
+  test("log_error_pattern persists a pattern surfaced by the profile", async () => {
+    const { handlers } = actionTools(ctx);
+    handlers.log_error_pattern!({ category: "tense", example: "he go" });
+    const profile = JSON.parse(await readTools(ctx).handlers.get_student_profile!(undefined));
+    expect(profile.errorPatterns.some((p: { category: string }) => p.category === "tense")).toBe(
+      true,
+    );
+  });
+
+  test("evaluate_submission grades and returns structured feedback", async () => {
+    const { handlers } = actionTools(ctx);
+    const out = JSON.parse(
+      await handlers.evaluate_submission!({ skill: "writing", prompt: "p", response: "he go" }),
+    );
+    expect(out.score).toBe(80);
+    expect(out.correctedText).toBe("He goes.");
+  });
+
+  test("propose_level_change moves the learner level", async () => {
+    const { handlers } = actionTools(ctx);
+    handlers.propose_level_change!({ new_level: "b1", reason: "ready" });
+    const profile = JSON.parse(await readTools(ctx).handlers.get_student_profile!(undefined));
+    expect(profile.currentLevel).toBe("b1");
+  });
+
+  test("rejects an invalid skill (untrusted args)", () => {
+    const { handlers } = actionTools(ctx);
+    expect(() => handlers.log_skill_score!({ skill: "math", score: 50 })).toThrow(/skill/);
   });
 });
