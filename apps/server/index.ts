@@ -7,9 +7,14 @@ import { backupAndMigrate } from "./db/migrate";
 import { createProvider } from "./llm-adapter/provider-factory";
 import { log } from "./logger";
 import { agentRoutes } from "./routes/agent";
+import { audioRoutes } from "./routes/audio";
 
 /** Curriculum lives in the repo's `curriculum/` directory (data read at runtime). */
 const CURRICULUM_DIR = "curriculum";
+/** Vendored STT binary + model + a controlled upload dir (see LEG-06 vendoring / getting-started). */
+const STT_BIN = "bin/whisper";
+const STT_MODEL = "bin/models/ggml-tiny.bin";
+const UPLOAD_DIR = "data/uploads";
 
 const settings = loadSettings();
 
@@ -19,9 +24,15 @@ if (settings.dbPath !== ":memory:") {
 const { db } = createDb(settings.dbPath);
 backupAndMigrate(db, settings.dbPath);
 
+mkdirSync(UPLOAD_DIR, { recursive: true });
+
 app.route(
   "/",
   agentRoutes({ provider: createProvider(settings), db, curriculumDir: CURRICULUM_DIR }),
+);
+app.route(
+  "/",
+  audioRoutes({ sttBinPath: STT_BIN, sttModelPath: STT_MODEL, uploadDir: UPLOAD_DIR }),
 );
 
 log("info", "server.start", { ...redactedSummary(settings), migrated: true });
