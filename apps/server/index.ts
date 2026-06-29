@@ -10,6 +10,7 @@ import { log } from "./logger";
 import { agentRoutes } from "./routes/agent";
 import { audioRoutes } from "./routes/audio";
 import { progressRoutes } from "./routes/progress";
+import { readingRoutes } from "./routes/reading";
 import { writingRoutes } from "./routes/writing";
 
 /** Curriculum lives in the repo's `curriculum/` directory (data read at runtime). */
@@ -33,6 +34,7 @@ mkdirSync(UPLOAD_DIR, { recursive: true });
 const agentDeps = { provider: createProvider(settings), db, curriculumDir: CURRICULUM_DIR };
 app.route("/", agentRoutes(agentDeps));
 app.route("/", writingRoutes(agentDeps));
+app.route("/", readingRoutes(agentDeps));
 app.route("/", progressRoutes({ db }));
 app.route(
   "/",
