@@ -4,7 +4,12 @@ import { app } from "./app";
 import { loadSettings, redactedSummary } from "./config/settings";
 import { createDb } from "./db/client";
 import { backupAndMigrate } from "./db/migrate";
+import { createProvider } from "./llm-adapter/provider-factory";
 import { log } from "./logger";
+import { agentRoutes } from "./routes/agent";
+
+/** Curriculum lives in the repo's `curriculum/` directory (data read at runtime). */
+const CURRICULUM_DIR = "curriculum";
 
 const settings = loadSettings();
 
@@ -13,6 +18,11 @@ if (settings.dbPath !== ":memory:") {
 }
 const { db } = createDb(settings.dbPath);
 backupAndMigrate(db, settings.dbPath);
+
+app.route(
+  "/",
+  agentRoutes({ provider: createProvider(settings), db, curriculumDir: CURRICULUM_DIR }),
+);
 
 log("info", "server.start", { ...redactedSummary(settings), migrated: true });
 
