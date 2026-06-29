@@ -15,7 +15,7 @@
 
 import { and, eq } from "drizzle-orm";
 import type { Db } from "../db/client";
-import { exerciseLog } from "../db/schema";
+import { exerciseLog, type Skill } from "../db/schema";
 import { logSkillScore } from "../db/skill-score-repo";
 import type { LLMProvider } from "../llm-adapter/types";
 
@@ -88,16 +88,23 @@ export interface ReadingExerciseInput {
   levelContent: string;
   level: string;
   language: string;
+  /** Presentation modality — only tweaks the prompt wording; the artifact (passage + MCQ) is the same. */
+  kind?: "reading" | "listening";
 }
 
 export async function generateReadingExercise(
   provider: LLMProvider,
   input: ReadingExerciseInput,
 ): Promise<ReadingExercise> {
+  const kind = input.kind ?? "reading";
+  const passageHint =
+    kind === "listening"
+      ? "Write a short passage meant to be heard aloud (natural, speakable sentences)"
+      : "Write a short passage";
   const system = [
-    `You are a ${input.language} tutor creating a CEFR ${input.level} reading exercise.`,
+    `You are a ${input.language} tutor creating a CEFR ${input.level} ${kind} exercise.`,
     "Use ONLY the provided level file as the source of difficulty, vocabulary, and grammar scope.",
-    "Write a short passage, then 3 multiple-choice comprehension questions, each with 3-4 options.",
+    `${passageHint}, then 3 multiple-choice comprehension questions, each with 3-4 options.`,
     "Return ONLY a JSON object, no prose, matching exactly:",
     '{"passage": string, "questions": [{"prompt": string, "options": [string], "answer_index": number}]}',
   ].join("\n");
@@ -134,8 +141,10 @@ function encouragementFor(score: number): string {
   return "This one was tricky. Let's keep practicing reading at this level.";
 }
 
-export interface SubmitReadingInput {
+export interface SubmitComprehensionInput {
   enrollmentId: number;
+  /** Comprehension skill — reading or listening (same MCQ engine, different modality). */
+  skill: Extract<Skill, "reading" | "listening">;
   passage: string;
   questions: ReadingQuestion[];
   answers: number[];
@@ -143,8 +152,8 @@ export interface SubmitReadingInput {
   recordedAt?: Date;
 }
 
-/** Grade a reading submission and persist exercise_log + skill_score atomically (idempotent). */
-export function submitReadingExercise(db: Db, input: SubmitReadingInput): ReadingResult {
+/** Grade a comprehension submission and persist exercise_log + skill_score atomically (idempotent). */
+export function submitComprehension(db: Db, input: SubmitComprehensionInput): ReadingResult {
   const result = gradeReading(input.questions, input.answers);
   const recordedAt = input.recordedAt ?? new Date();
 
@@ -155,7 +164,7 @@ export function submitReadingExercise(db: Db, input: SubmitReadingInput): Readin
       .where(
         and(
           eq(exerciseLog.enrollmentId, input.enrollmentId),
-          eq(exerciseLog.skill, "reading"),
+          eq(exerciseLog.skill, input.skill),
           eq(exerciseLog.createdAt, recordedAt),
         ),
       )
@@ -165,7 +174,7 @@ export function submitReadingExercise(db: Db, input: SubmitReadingInput): Readin
     tx.insert(exerciseLog)
       .values({
         enrollmentId: input.enrollmentId,
-        skill: "reading",
+        skill: input.skill,
         prompt: input.passage,
         response: JSON.stringify(input.answers),
         feedbackJson: JSON.stringify(result),
@@ -176,7 +185,7 @@ export function submitReadingExercise(db: Db, input: SubmitReadingInput): Readin
 
     logSkillScore(tx, {
       enrollmentId: input.enrollmentId,
-      skill: "reading",
+      skill: input.skill,
       score: result.score,
       recordedAt,
     });

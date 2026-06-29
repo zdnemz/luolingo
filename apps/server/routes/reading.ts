@@ -11,7 +11,7 @@ import { Hono } from "hono";
 import {
   generateReadingExercise,
   parseReadingQuestions,
-  submitReadingExercise,
+  submitComprehension,
 } from "../agent/reading";
 import type { AgentDeps } from "../agent/runner";
 import { loadLevelWindow, loadManifest } from "../curriculum/level";
@@ -111,8 +111,9 @@ export function readingRoutes(deps: AgentDeps): Hono {
     }
 
     try {
-      const result = submitReadingExercise(deps.db, {
+      const result = submitComprehension(deps.db, {
         enrollmentId: body.enrollmentId,
+        skill: "reading",
         passage: body.passage,
         questions,
         answers: body.answers as number[],

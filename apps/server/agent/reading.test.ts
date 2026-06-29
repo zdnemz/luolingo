@@ -9,7 +9,7 @@ import {
   gradeReading,
   parseReadingExercise,
   type ReadingQuestion,
-  submitReadingExercise,
+  submitComprehension,
 } from "./reading";
 
 const QS: ReadingQuestion[] = [
@@ -89,8 +89,9 @@ describe("submitReadingExercise", () => {
 
   test("persists exercise_log + skill_score and is idempotent on recordedAt", () => {
     const at = new Date();
-    const r1 = submitReadingExercise(db, {
+    const r1 = submitComprehension(db, {
       enrollmentId,
+      skill: "reading",
       passage: "A story.",
       questions: QS,
       answers: [0, 2],
@@ -99,8 +100,9 @@ describe("submitReadingExercise", () => {
     expect(r1.score).toBe(100);
 
     // Retry with the same timestamp must not double-insert.
-    submitReadingExercise(db, {
+    submitComprehension(db, {
       enrollmentId,
+      skill: "reading",
       passage: "A story.",
       questions: QS,
       answers: [0, 2],

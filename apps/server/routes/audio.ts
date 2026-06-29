@@ -23,6 +23,37 @@ const ALLOWED_TYPES: Record<string, string> = {
   "audio/mpeg": "mp3",
 };
 
+/** Thrown by saveAudioUpload with the HTTP status + code a route should surface. */
+export class UploadError extends Error {
+  status: 400 | 413;
+  code: string;
+  constructor(status: 400 | 413, code: string, message: string) {
+    super(message);
+    this.name = "UploadError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+/**
+ * Validate an untrusted browser audio upload and write it to a controlled path (rule 03). Single
+ * source of the upload-safety policy (size cap, content-type allowlist, generated filename) reused by
+ * every route that accepts audio. Caller owns cleanup of the returned path.
+ */
+export async function saveAudioUpload(file: unknown, uploadDir: string): Promise<string> {
+  if (!(file instanceof File))
+    throw new UploadError(400, "bad_request", "a 'file' audio upload is required");
+  if (file.size === 0) throw new UploadError(400, "bad_request", "uploaded file is empty");
+  if (file.size > MAX_BYTES)
+    throw new UploadError(413, "too_large", "audio exceeds the 10MB limit");
+  const ext = ALLOWED_TYPES[file.type];
+  if (!ext) throw new UploadError(400, "unsupported_type", `unsupported audio type '${file.type}'`);
+  // Generate our own name — never trust the client filename.
+  const path = join(uploadDir, `${randomUUID()}.${ext}`);
+  await Bun.write(path, await file.arrayBuffer());
+  return path;
+}
+
 export interface AudioRouteDeps {
   sttBinPath: string;
   sttModelPath: string;
@@ -44,21 +75,16 @@ export function audioRoutes(deps: AudioRouteDeps): Hono {
     } catch {
       return fail(c, 400, "bad_request", "expected multipart form-data with a 'file' field");
     }
-    if (!(file instanceof File)) {
-      return fail(c, 400, "bad_request", "a 'file' audio upload is required");
-    }
-    if (file.size === 0) return fail(c, 400, "bad_request", "uploaded file is empty");
-    if (file.size > MAX_BYTES) return fail(c, 413, "too_large", "audio exceeds the 10MB limit");
 
-    const ext = ALLOWED_TYPES[file.type];
-    if (!ext) {
-      return fail(c, 400, "unsupported_type", `unsupported audio type '${file.type}'`);
-    }
-
-    // Generate our own name — never trust the client filename.
-    const audioPath = join(deps.uploadDir, `${randomUUID()}.${ext}`);
+    let audioPath: string;
     try {
-      await Bun.write(audioPath, await file.arrayBuffer());
+      audioPath = await saveAudioUpload(file, deps.uploadDir);
+    } catch (e) {
+      if (e instanceof UploadError) return fail(c, e.status, e.code, e.message);
+      throw e;
+    }
+
+    try {
       const transcript = await transcribe({
         audioPath,
         modelPath: deps.sttModelPath,
