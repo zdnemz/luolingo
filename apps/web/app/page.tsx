@@ -6,8 +6,8 @@ import { loadEnrollment } from "../lib/session";
 
 const SKILLS: { id: Skill; label: string; href: string; ready: boolean }[] = [
   { id: "writing", label: "Writing", href: "/writing", ready: true },
-  { id: "speaking", label: "Speaking", href: "#", ready: false },
-  { id: "listening", label: "Listening", href: "#", ready: false },
+  { id: "speaking", label: "Speaking", href: "/speaking", ready: true },
+  { id: "listening", label: "Listening", href: "/listening", ready: true },
   { id: "reading", label: "Reading", href: "/reading", ready: true },
 ];
 

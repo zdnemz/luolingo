@@ -58,6 +58,21 @@ async function getJson<T>(path: string): Promise<T> {
   return data as T;
 }
 
+async function postForm<T>(path: string, form: FormData): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, { method: "POST", body: form });
+  } catch {
+    throw new ApiError("network", "Couldn't reach the tutor. Check your connection and try again.");
+  }
+  const data: unknown = await res.json().catch(() => null);
+  if (!res.ok) {
+    if (isErrorBody(data)) throw new ApiError(data.error.code, data.error.message);
+    throw new ApiError("unknown", "Something went wrong on our side. Please try again.");
+  }
+  return data as T;
+}
+
 export interface Enrollment {
   enrollmentId: number;
   currentLevel: string;
@@ -154,6 +169,57 @@ export function submitReading(
     questions,
     answers,
   });
+}
+
+export interface ListeningExercise {
+  audio: string; // data:audio/wav;base64,...
+  passage: string;
+  questions: ReadingQuestion[];
+}
+
+export function getListeningExercise(
+  enrollmentId: number,
+  language: string,
+): Promise<ListeningExercise> {
+  return postJson<ListeningExercise>("/api/listening/exercise", { enrollmentId, language });
+}
+
+export function submitListening(
+  enrollmentId: number,
+  passage: string,
+  questions: ReadingQuestion[],
+  answers: number[],
+): Promise<ReadingResult> {
+  return postJson<ReadingResult>("/api/listening/submit", {
+    enrollmentId,
+    passage,
+    questions,
+    answers,
+  });
+}
+
+export interface SpeakingExercise {
+  prompt: string;
+  audio: string;
+}
+
+export function getSpeakingExercise(
+  enrollmentId: number,
+  language: string,
+): Promise<SpeakingExercise> {
+  return postJson<SpeakingExercise>("/api/speaking/exercise", { enrollmentId, language });
+}
+
+export function submitSpeaking(
+  enrollmentId: number,
+  prompt: string,
+  audio: Blob,
+): Promise<{ transcript: string; feedback: GrammarFeedback }> {
+  const form = new FormData();
+  form.set("enrollmentId", String(enrollmentId));
+  form.set("prompt", prompt);
+  form.set("file", audio, "answer.webm");
+  return postForm<{ transcript: string; feedback: GrammarFeedback }>("/api/speaking/submit", form);
 }
 
 export function getWritingExercise(
