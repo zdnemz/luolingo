@@ -8,6 +8,7 @@ import {
   type Placement,
   runPlacement,
 } from "../../lib/api";
+import { saveEnrollment } from "../../lib/session";
 
 // MVP ships one language; the picker is ready for more.
 const LANGUAGES = [{ id: "english", label: "English" }];
@@ -56,6 +57,8 @@ export default function OnboardingPage() {
     try {
       const transcript = PROMPTS.map((p) => `${p.label}\n${answers[p.key] ?? ""}`).join("\n\n");
       const result = await runPlacement(enrollment.enrollmentId, enrollment.language, transcript);
+      // Persist the placed level as the active enrollment so the skill screens have context.
+      saveEnrollment({ ...enrollment, currentLevel: result.level });
       setPlacement(result);
       setStep("result");
     } catch (err) {

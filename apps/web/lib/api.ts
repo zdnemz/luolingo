@@ -59,6 +59,21 @@ export interface Turn {
   iterations: number;
 }
 
+// Mirrors the server GrammarFeedback contract (apps/server/agent/grammar-feedback.ts).
+export interface GrammarError {
+  span: string;
+  type: string;
+  fix: string;
+  explanation: string;
+}
+
+export interface GrammarFeedback {
+  correctedText: string;
+  errors: GrammarError[];
+  score: number;
+  encouragement: string;
+}
+
 export function createEnrollment(language: string): Promise<Enrollment> {
   return postJson<Enrollment>("/api/enrollments", { language });
 }
@@ -73,4 +88,19 @@ export function runPlacement(
 
 export function sendTurn(enrollmentId: number, language: string, message: string): Promise<Turn> {
   return postJson<Turn>("/api/turn", { enrollmentId, language, message });
+}
+
+export function getWritingExercise(
+  enrollmentId: number,
+  language: string,
+): Promise<{ exercise: string }> {
+  return postJson<{ exercise: string }>("/api/writing/exercise", { enrollmentId, language });
+}
+
+export function submitWriting(
+  enrollmentId: number,
+  prompt: string,
+  response: string,
+): Promise<GrammarFeedback> {
+  return postJson<GrammarFeedback>("/api/writing/submit", { enrollmentId, prompt, response });
 }
