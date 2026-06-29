@@ -97,6 +97,27 @@ describe("POST /api/turn", () => {
   });
 });
 
+describe("POST /api/enrollments", () => {
+  test("creates an enrollment at the curriculum's first level", async () => {
+    const res = await post(agentRoutes(deps), "/api/enrollments", { language: "english" });
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as { enrollmentId: number; currentLevel: string };
+    expect(json.enrollmentId).toBeGreaterThan(0);
+    expect(json.currentLevel).toBe("a1");
+  });
+
+  test("404s for a language with no curriculum", async () => {
+    const res = await post(agentRoutes(deps), "/api/enrollments", { language: "klingon" });
+    expect(res.status).toBe(404);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe("unknown_language");
+  });
+
+  test("400s on a missing language", async () => {
+    const res = await post(agentRoutes(deps), "/api/enrollments", {});
+    expect(res.status).toBe(400);
+  });
+});
+
 describe("POST /api/placement", () => {
   test("returns the recommended seed level", async () => {
     const res = await post(agentRoutes(deps), "/api/placement", {
