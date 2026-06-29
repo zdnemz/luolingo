@@ -20,6 +20,9 @@ dist/
 .next/
 *.tsbuildinfo
 
+# --- graphify generated code graph (regenerable; local) ---
+graphify-out/
+
 # --- Secrets / env ---
 .env
 .env.*
