@@ -9,6 +9,7 @@ import { createProvider } from "./llm-adapter/provider-factory";
 import { log } from "./logger";
 import { agentRoutes } from "./routes/agent";
 import { audioRoutes } from "./routes/audio";
+import { writingRoutes } from "./routes/writing";
 
 /** Curriculum lives in the repo's `curriculum/` directory (data read at runtime). */
 const CURRICULUM_DIR = "curriculum";
@@ -28,10 +29,9 @@ backupAndMigrate(db, settings.dbPath);
 
 mkdirSync(UPLOAD_DIR, { recursive: true });
 
-app.route(
-  "/",
-  agentRoutes({ provider: createProvider(settings), db, curriculumDir: CURRICULUM_DIR }),
-);
+const agentDeps = { provider: createProvider(settings), db, curriculumDir: CURRICULUM_DIR };
+app.route("/", agentRoutes(agentDeps));
+app.route("/", writingRoutes(agentDeps));
 app.route(
   "/",
   audioRoutes({ sttBinPath: STT_BIN, sttModelPath: STT_MODEL, uploadDir: UPLOAD_DIR }),
