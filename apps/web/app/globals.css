@@ -1,6 +1,9 @@
-/* Design tokens — verbatim from DESIGN.md §4/§7. Light is the source of truth; .dark is the mapping.
-   Tailwind wiring (DESIGN.md §7) and the manual dark toggle are deferred to the first component work
-   in LEG-07; this scaffold exposes the tokens as plain CSS variables. */
+/* Tailwind v4 wiring + design tokens (DESIGN.md §7). Light is the source of truth; .dark is the
+   mapping. Tokens are CSS variables exposed to Tailwind via @theme inline, so `bg-surface`,
+   `text-text-strong`, `text-accent`, `border-border`, `font-display`, etc. theme-switch automatically. */
+
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --bg: #fcf7f1;
@@ -41,6 +44,27 @@
   --warning: #e0a94a;
   --danger: #e0644f;
   --info: #5ba6b5;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-border: var(--border);
+  --color-text-strong: var(--text-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-secondary: var(--secondary);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
 * {
