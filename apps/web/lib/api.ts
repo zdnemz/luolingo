@@ -117,6 +117,45 @@ export function getProgress(enrollmentId: number): Promise<Progress> {
   return getJson<Progress>(`/api/progress?enrollmentId=${enrollmentId}`);
 }
 
+export interface ReadingQuestion {
+  prompt: string;
+  options: string[];
+  answerIndex: number;
+}
+
+export interface ReadingExercise {
+  passage: string;
+  questions: ReadingQuestion[];
+}
+
+export interface ReadingResult {
+  score: number;
+  correctCount: number;
+  total: number;
+  encouragement: string;
+}
+
+export function getReadingExercise(
+  enrollmentId: number,
+  language: string,
+): Promise<ReadingExercise> {
+  return postJson<ReadingExercise>("/api/reading/exercise", { enrollmentId, language });
+}
+
+export function submitReading(
+  enrollmentId: number,
+  passage: string,
+  questions: ReadingQuestion[],
+  answers: number[],
+): Promise<ReadingResult> {
+  return postJson<ReadingResult>("/api/reading/submit", {
+    enrollmentId,
+    passage,
+    questions,
+    answers,
+  });
+}
+
 export function getWritingExercise(
   enrollmentId: number,
   language: string,

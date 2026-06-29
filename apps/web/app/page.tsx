@@ -8,7 +8,7 @@ const SKILLS: { id: Skill; label: string; href: string; ready: boolean }[] = [
   { id: "writing", label: "Writing", href: "/writing", ready: true },
   { id: "speaking", label: "Speaking", href: "#", ready: false },
   { id: "listening", label: "Listening", href: "#", ready: false },
-  { id: "reading", label: "Reading", href: "#", ready: false },
+  { id: "reading", label: "Reading", href: "/reading", ready: true },
 ];
 
 function latest(scores: number[] | undefined): number | null {
