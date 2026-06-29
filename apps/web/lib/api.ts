@@ -43,6 +43,21 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
   return data as T;
 }
 
+async function getJson<T>(path: string): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`);
+  } catch {
+    throw new ApiError("network", "Couldn't reach the tutor. Check your connection and try again.");
+  }
+  const data: unknown = await res.json().catch(() => null);
+  if (!res.ok) {
+    if (isErrorBody(data)) throw new ApiError(data.error.code, data.error.message);
+    throw new ApiError("unknown", "Something went wrong on our side. Please try again.");
+  }
+  return data as T;
+}
+
 export interface Enrollment {
   enrollmentId: number;
   currentLevel: string;
@@ -88,6 +103,18 @@ export function runPlacement(
 
 export function sendTurn(enrollmentId: number, language: string, message: string): Promise<Turn> {
   return postJson<Turn>("/api/turn", { enrollmentId, language, message });
+}
+
+export type Skill = "writing" | "speaking" | "listening" | "reading";
+
+export interface Progress {
+  currentLevel: string;
+  scoresBySkill: Record<Skill, number[]>;
+  errorPatterns: { category: string; example?: string; frequency: number }[];
+}
+
+export function getProgress(enrollmentId: number): Promise<Progress> {
+  return getJson<Progress>(`/api/progress?enrollmentId=${enrollmentId}`);
 }
 
 export function getWritingExercise(
