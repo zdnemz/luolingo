@@ -5,7 +5,7 @@
  * NOTE: this is the app DB, separate from the mejalin-memory MCP DB.
  */
 import { sql } from "drizzle-orm";
-import { check, integer, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
+import { check, index, integer, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
 
 export const SKILLS = ["writing", "speaking", "listening", "reading"] as const;
 export const LEVELS = ["a1", "a2", "b1", "b2", "c1", "c2"] as const;
@@ -43,6 +43,7 @@ export const enrollments = sqliteTable(
   (t) => [
     unique("uq_enrollment_user_language").on(t.userId, t.languageId),
     check("ck_enrollment_level", sql`${t.currentLevel} in ${levelList}`),
+    index("ix_enrollments_user").on(t.userId),
   ],
 );
 
@@ -60,6 +61,7 @@ export const skillScores = sqliteTable(
   (t) => [
     check("ck_skill_scores_skill", sql`${t.skill} in ${skillList}`),
     check("ck_skill_scores_score", sql`${t.score} >= 0 and ${t.score} <= 100`),
+    index("ix_skill_scores_enrollment_skill_recorded").on(t.enrollmentId, t.skill, t.recordedAt),
   ],
 );
 
@@ -83,6 +85,7 @@ export const exerciseLog = sqliteTable(
       "ck_exercise_log_score",
       sql`${t.score} is null or (${t.score} >= 0 and ${t.score} <= 100)`,
     ),
+    index("ix_exercise_log_enrollment_created").on(t.enrollmentId, t.createdAt),
   ],
 );
 
@@ -116,7 +119,10 @@ export const errorPatterns = sqliteTable(
     frequency: integer("frequency").notNull().default(1),
     lastSeenAt: integer("last_seen_at", { mode: "timestamp" }).notNull().$defaultFn(now),
   },
-  (t) => [check("ck_error_patterns_frequency", sql`${t.frequency} >= 1`)],
+  (t) => [
+    check("ck_error_patterns_frequency", sql`${t.frequency} >= 1`),
+    index("ix_error_patterns_enrollment_last_seen").on(t.enrollmentId, t.lastSeenAt),
+  ],
 );
 
 export type User = typeof users.$inferSelect;

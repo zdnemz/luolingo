@@ -9,7 +9,9 @@
     "test": "bun test",
     "typecheck": "tsc --noEmit && tsc --noEmit -p apps/web",
     "lint": "biome check .",
-    "format": "biome format --write ."
+    "format": "biome format --write .",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.1",
