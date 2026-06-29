@@ -57,6 +57,20 @@ async function readNeighbor(
   return { level, file, content: await f.text() };
 }
 
+/** Load + parse `<curriculumDir>/<language>/skill.md`. Fail-closed: missing manifest throws. */
+export async function loadManifest(
+  curriculumDir: string,
+  language: string,
+): Promise<CurriculumManifest> {
+  assertSafeSegment("language", language);
+  const manifestPath = join(curriculumDir, language, "skill.md");
+  const manifestFile = Bun.file(manifestPath);
+  if (!(await manifestFile.exists())) {
+    throw new Error(`Curriculum manifest not found: ${manifestPath}`);
+  }
+  return parseManifest(await manifestFile.text());
+}
+
 /**
  * Load the active level plus one level above and below from `<curriculumDir>/<language>/`.
  * Fail-closed: missing manifest, unknown level, or a missing active level file throws.
@@ -66,14 +80,8 @@ export async function loadLevelWindow(
   language: string,
   level: string,
 ): Promise<LevelWindow> {
-  assertSafeSegment("language", language);
+  const manifest = await loadManifest(curriculumDir, language);
   const langDir = join(curriculumDir, language);
-  const manifestPath = join(langDir, "skill.md");
-  const manifestFile = Bun.file(manifestPath);
-  if (!(await manifestFile.exists())) {
-    throw new Error(`Curriculum manifest not found: ${manifestPath}`);
-  }
-  const manifest = parseManifest(await manifestFile.text());
 
   const i = manifest.levels.indexOf(level);
   if (i === -1) {
