@@ -5,7 +5,7 @@ description: How curriculum content is structured, and how to add a new language
 
 # Curriculum Authoring Guide
 
-Curriculum content is the part of Lingolevel designed to be edited by anyone — no code changes required. Each language is a folder of markdown files under `curriculum/`.
+Curriculum content is the part of Luolingo designed to be edited by anyone — no code changes required. Each language is a folder of markdown files under `curriculum/`.
 
 ## Folder structure
 

@@ -1,0 +1,6 @@
+# Vendored audio binaries are not committed (large, platform/arch-specific).
+# Pin + verify via versions.json; see README.md.
+*
+!.gitignore
+!README.md
+!versions.json

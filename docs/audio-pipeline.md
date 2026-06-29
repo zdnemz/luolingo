@@ -1,6 +1,6 @@
 ---
 title: Audio Pipeline
-description: How local text-to-speech and speech-to-text are wired into Lingolevel.
+description: How local text-to-speech and speech-to-text are wired into Luolingo.
 ---
 
 # Audio Pipeline

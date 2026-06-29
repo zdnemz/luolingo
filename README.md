@@ -1,4 +1,4 @@
-# LingoLevel
+# Luolingo
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Runtime](https://img.shields.io/badge/runtime-Bun-f472b6)
@@ -7,7 +7,7 @@
 
 > **An AI tutor that decides your level itself — not a flashcard app pretending to be one.**
 
-LingoLevel is an open-source, self-hosted language learning agent. It doesn't route you through a fixed lesson tree. It assesses you, remembers exactly what you struggle with, decides when you've actually earned the next level, and writes new exercises on the spot — the way a real tutor would, not the way a content management system would.
+Luolingo is an open-source, self-hosted language learning agent. It doesn't route you through a fixed lesson tree. It assesses you, remembers exactly what you struggle with, decides when you've actually earned the next level, and writes new exercises on the spot — the way a real tutor would, not the way a content management system would.
 
 ---
 
@@ -15,7 +15,7 @@ LingoLevel is an open-source, self-hosted language learning agent. It doesn't ro
 
 Every popular language app works the same way underneath the gamification: a fixed graph of lessons, the same exercises for everyone at "Unit 4," streaks and hearts standing in for actual assessment. None of it adapts to *you* — it adapts to keeping you opening the app.
 
-LingoLevel removes the fixed graph entirely. There is no lesson tree to "complete." There's an agent that holds a model of where you actually are — across writing, speaking, listening, and reading independently — and teaches accordingly.
+Luolingo removes the fixed graph entirely. There is no lesson tree to "complete." There's an agent that holds a model of where you actually are — across writing, speaking, listening, and reading independently — and teaches accordingly.
 
 ## What makes it different
 
@@ -66,8 +66,8 @@ This isn't a Docker Compose stack of five containers that happens to fit on a la
 ## Quick start
 
 ```bash
-git clone https://github.com/zdnemz/lingolevel.git
-cd lingolevel
+git clone https://github.com/zdnemz/luolingo.git
+cd luolingo
 bun install
 
 cp .env.example .env

@@ -1,8 +1,10 @@
-# --- Lingolevel runtime / local data ---
+# --- Luolingo runtime / local data ---
 # User-local runtime data (SQLite logs + generated profile snapshots) — never committed.
 # Anchored to repo root so it does NOT ignore the source module apps/server/memory/.
 /memory/
+/data/
 *.db
+*.sqlite*
 
 # Runtime LLM settings file — MAY CONTAIN API KEYS. Never commit (lands next to the runtime DB).
 **/memory/settings.json
@@ -11,6 +13,15 @@
 # DB file + backups are local-only; the server source/dist stay tracked
 .mcp/memory-sqlite/data/
 .mcp/memory-sqlite/node_modules/
+
+# --- Node / build artifacts ---
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+
+# --- graphify generated code graph (regenerable; local) ---
+graphify-out/
 
 # --- Secrets / env ---
 .env
