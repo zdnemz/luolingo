@@ -51,6 +51,14 @@ export function parsePromotionCriteria(body: string): PromotionCriteria {
   return { thresholds, notes };
 }
 
+/** Pull the parsed promotion criteria out of a full level file (empty thresholds if absent). */
+export function extractPromotionCriteria(levelFileContent: string): PromotionCriteria {
+  for (const [heading, body] of sectionMap(levelFileContent)) {
+    if (/promotion criteria/.test(heading)) return parsePromotionCriteria(body);
+  }
+  return { thresholds: {}, notes: [] };
+}
+
 const REQUIRED_SECTIONS: { label: string; test: RegExp }[] = [
   { label: "Can-do statements", test: /can-?do/ },
   { label: "Grammar scope", test: /grammar/ },

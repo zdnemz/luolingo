@@ -1,6 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import type { CurriculumManifest } from "./manifest";
-import { parsePromotionCriteria, validateLevelFile, validateManifest } from "./validator";
+import {
+  extractPromotionCriteria,
+  parsePromotionCriteria,
+  validateLevelFile,
+  validateManifest,
+} from "./validator";
 
 const VALID_LEVEL = `# CEFR A1 — English
 
@@ -61,6 +66,20 @@ describe("validateLevelFile", () => {
     expect(validateLevelFile(bad)).toContain(
       "promotion threshold out of range (0..100): writing=150",
     );
+  });
+});
+
+describe("extractPromotionCriteria", () => {
+  test("pulls thresholds from a full level file", () => {
+    const { thresholds } = extractPromotionCriteria(VALID_LEVEL);
+    expect(thresholds).toEqual({ writing: 75, speaking: 70, listening: 75, reading: 75 });
+  });
+
+  test("returns empty thresholds when the section is absent", () => {
+    expect(extractPromotionCriteria("# A1\n\n## Grammar scope\n- x\n")).toEqual({
+      thresholds: {},
+      notes: [],
+    });
   });
 });
 
